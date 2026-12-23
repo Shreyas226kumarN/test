@@ -1,42 +1,51 @@
-pipeline{
-  agent any
-  Enviornment{
-    REGISTER="http://localhost:5000"
-    IMAGE_NAME="Student-demo-app"
-  }
-stages{
-  stage('1.CheckOut'){
-    steps{
-      checkOut scm
+pipeline {
+    agent any
+    environment {
+        REGISTRY = 'localhost:5000'
+        IMAGE_NAME = 'student-demo-app'
     }
-  }
-  stage('2. run application'){
-        steps{
-          echo "The application is running"
-          bat "python -m py_compile app.py"
+    stages {
+        stage('1. Checkout Code') {
+            steps {
+                checkout scm
+            }
         }
-  }
-  stage('3 BUILD'){
-    steps{
-      echo 'it startes to build'
-      bat 'docker build -t ${REGISTRY}/${IMAGE_NAME}:{BUILD_NUMBER}'
+        stage('2. Application Build & Test') {
+            steps {
+                echo 'Checking Python syntax...'
+                bat 'python -m py_compile app.py'
+            }
+        }
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                echo 'Building Docker image...'
+
+                bat """
+                    docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest .
+                """
+            }
+        }
+        stage('4. Push Image to Registry') {
+            steps {
+                echo 'Pushing Docker images...'
+
+                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+
+                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+            }
+        }
     }
-  }
-  stage('4 Pulling')
-  {
-  steps{
-    echo 'pulling  the image'
-    bat 'docker pull ${REGISTRY}:${IMAGE_NAME}:{BUILD_NUMBER}'
-  }
-  }
-}
-  ports{
-    success{
-      echo 'CI pipeline created sucessfully'
+    post {
+        success {
+            echo "Pipeline succeeded!"
+            echo "Image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            echo "Latest: ${REGISTRY}/${IMAGE_NAME}:latest"
+        }
+        failure {
+            echo 'Pipeline failed! Check the Jenkins console output.'
+        }
+        always {
+            echo 'Pipeline execution completed.'
+        }
     }
-  }
 }
- 
-  
-  
-  
