@@ -41,11 +41,5 @@ pipeline {
             echo "Image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
             echo "Latest: ${REGISTRY}/${IMAGE_NAME}:latest"
         }
-        failure {
-            echo 'Pipeline failed! Check the Jenkins console output.'
-        }
-        always {
-            echo 'Pipeline execution completed.'
-        }
     }
 }
