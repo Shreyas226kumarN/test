@@ -29,6 +29,7 @@ stages{
     bat 'docker pull ${REGISTRY}:${IMAGE_NAME}:{BUILD_NUMBER}'
   }
   }
+}
   ports{
     success{
       echo 'CI pipeline created sucessfully'
